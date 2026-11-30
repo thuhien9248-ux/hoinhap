@@ -22,11 +22,10 @@ header button{background:#ffffff33;color:#fff;border:0;border-radius:8px;padding
 #bar i{display:block;height:100%;width:0;background:var(--warn);transition:width .4s}
 
 /* Icon 3D quay tròn */
-.float{animation:float 3s ease-in-out infinite}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 .ico3d{width:46px;height:46px;perspective:400px;flex:none}
-.coin{width:100%;height:100%;display:grid;place-items:center;font-size:24px;background:#fff;border:2px solid #fff;border-radius:50%;transform-style:preserve-3d;animation:spin3d 5s linear infinite;box-shadow:inset 0 0 0 3px #0096be55}
-@keyframes spin3d{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+.coin{width:100%;height:100%;display:grid;place-items:center;font-size:24px;background:#fff;border:2px solid #fff;border-radius:50%;box-shadow:inset 0 0 0 3px #0096be55}
+.coin.once{animation:spin1 .9s ease-out 1}
+@keyframes spin1{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
 .hero3d{width:70px;height:70px;perspective:500px;flex:none}
 .hero3d .coin{font-size:34px;box-shadow:0 6px 0 #0096be55,inset 0 0 0 4px #0096be}
 
@@ -35,15 +34,15 @@ header button{background:#ffffff33;color:#fff;border:0;border-radius:8px;padding
 .page{position:absolute;inset:0;display:none;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#fff;border:2px solid var(--line);border-radius:10px;box-shadow:0 4px 14px #0001;padding:8px;transform-origin:left center;}
 .page.show{display:block}
 .slide{display:block;background:#fff}
+.page.show.slide{display:flex;flex-direction:column}
+.page.show.slide .under{flex:none}
 .under{margin:14px 2px 6px;padding:12px;border-radius:14px;background:linear-gradient(135deg,#e3f5fa,#ffffff);border:2px solid var(--line);display:flex;align-items:center;gap:12px;min-height:110px}
 .under .ut{display:flex;flex-direction:column;gap:4px;font-size:18px;line-height:1.35;color:#00516b}
 .under .ut b{font-size:20px;color:#005f7a}
 .under .ut span{font-weight:bold}
-.under .hint{color:#7a4b00;animation:blink 1.6s ease-in-out infinite}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+.under .hint{color:#7a4b00;font-weight:bold}
 .under .hero3d{width:84px;height:84px}
 .under .hero3d .coin{font-size:40px}
-.float3{animation:float 2.4s ease-in-out infinite}
 .slide img{display:block;width:calc(100% * var(--z));max-width:none;height:auto;border-radius:6px;cursor:zoom-in;user-select:none;-webkit-user-drag:none}
 .slide img.nat{width:calc(100% * var(--z))}
 
@@ -81,8 +80,7 @@ nav #auto.on{background:var(--bad)}
 #secbar{flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px;background:#e3f5fa;color:#005f7a;font-weight:bold;font-size:17px;border-bottom:2px solid #b9dfe9}
 #secbar span:first-child{font-size:20px}
 #secbar.quiz{background:#fff4d6;color:#7a4b00}
-@keyframes go{0%,100%{box-shadow:0 0 0 0 #0096be99}50%{box-shadow:0 0 0 9px #0096be00}}
-nav #next.go{animation:go 1.2s ease-in-out infinite}
+nav #next.go{box-shadow:0 0 0 4px #0096be55}
 @media (orientation:landscape) and (max-height:520px){
   body{max-width:none;height:100dvh;border-radius:0}
   header{padding:4px 10px}
@@ -120,7 +118,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{border:1px solid var(--line);padding:5px 4px;text-align:left;vertical-align:top}
 th{background:#e3f5fa;position:sticky;top:0}
 
-@media (prefers-reduced-motion:reduce){.coin,.float{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.coin{animation:none!important}}
 </style>
 </head>
 <body class="locked">
@@ -267,13 +265,10 @@ const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function flipAnim(fromEl,toEl,dir){
   toEl.classList.add('show'); toEl.style.zIndex=2;
   if(fromEl&&fromEl!==toEl){
-    fromEl.style.zIndex=1;
-    if(!reduce()&&fromEl.animate){
-      const a=fromEl.animate([{transform:'rotateY(0deg)',opacity:1},{transform:`rotateY(${-80*dir}deg)`,opacity:.4}],{duration:380,easing:'cubic-bezier(.45,0,.55,1)',fill:'forwards'});
-      a.onfinish=()=>{ a.cancel(); if(pages[cur]&&pages[cur].el!==fromEl) fromEl.classList.remove('show') };
-    } else fromEl.classList.remove('show');
+    /* trang cũ ẩn ngay (không chờ sự kiện kết thúc hiệu ứng, vì một số máy Android không gửi sự kiện này) */
+    fromEl.style.zIndex=1; fromEl.classList.remove('show');
   }
-  if(!reduce()&&toEl.animate) toEl.animate([{transform:`rotateY(${80*dir}deg)`,opacity:.4},{transform:'rotateY(0deg)',opacity:1}],{duration:420,delay:180,easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards'});
+  if(!reduce()&&toEl.animate) toEl.animate([{transform:`translateX(${30*dir}px)`,opacity:0},{transform:'translateX(0)',opacity:1}],{duration:260,delay:120,easing:'ease-out',fill:'backwards'});
 }
 
 function updateNav(){
@@ -318,8 +313,7 @@ function show(i,push=true,noAnim=false){
   if(noAnim){ pg.el.classList.add('show'); pg.el.style.zIndex=2 }
   else flipAnim(from,pg.el,dir);
   pg.el.scrollTop=0;
-  /* Giải phóng ảnh các trang đã xa để tiết kiệm bộ nhớ điện thoại */
-  pages.forEach((x,k)=>{ if(x.type!=='slide') return; const im=x.el.querySelector('img'); if(Math.abs(k-i)>2 && im.getAttribute('src')){ im.src=''; } });
+  if(pg.type==='slide'){ const c=pg.el.querySelector('.under .coin'); if(c){ c.classList.remove('once'); void c.offsetWidth; c.classList.add('once') } }
   bar.style.width=((i+1)/pages.length*100)+'%';
   const sec=sectionOf(pg); secbar.className=pg.type==='quiz'?'quiz':''; secIco.textContent=sec.icon; secName.textContent=sec.name+' · Trang '+(i+1)+'/'+pages.length;
   countEl.textContent=(i+1)+'/'+pages.length;
