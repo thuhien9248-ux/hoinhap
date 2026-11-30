@@ -64,7 +64,7 @@ input[type=text]{width:100%;font-size:1.05em;padding:12px;border:2px solid var(-
 .chk{display:flex;gap:10px;align-items:flex-start;margin:14px 0}
 .chk input{width:26px;height:26px;flex:none;margin-top:2px}
 .big{width:100%;min-height:58px;border:0;border-radius:12px;background:var(--ok);color:#fff;font-weight:bold;font-size:1.05em;margin-top:8px}
-.big:disabled{opacity:.4}
+.big:disabled{background:#a9cbb0;color:#fff}
 .big.alt{background:var(--accent)}
 #msg{margin-top:10px;font-weight:bold;min-height:1.3em}
 .err{color:var(--bad)}
@@ -75,7 +75,7 @@ input[type=text]{width:100%;font-size:1.05em;padding:12px;border:2px solid var(-
 /* Thanh điều khiển */
 nav{flex:none;display:flex;gap:7px;padding:9px 10px calc(10px + env(safe-area-inset-bottom));align-items:center;background:var(--bg)}
 nav button{flex:1;min-height:58px;font-size:1.05em;border:0;border-radius:12px;background:var(--accent);color:#fff;font-weight:bold;padding:0 4px}
-nav button:disabled{opacity:.4}
+nav button:disabled{background:#b9dde8;color:#00485e}
 nav #auto{flex:0 0 auto;min-width:52px;background:var(--ok);font-size:1.1em}
 nav #auto.on{background:var(--bad)}
 #secbar{flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px;background:#e3f5fa;color:#005f7a;font-weight:bold;font-size:17px;border-bottom:2px solid #b9dfe9}
@@ -83,7 +83,20 @@ nav #auto.on{background:var(--bad)}
 #secbar.quiz{background:#fff4d6;color:#7a4b00}
 @keyframes go{0%,100%{box-shadow:0 0 0 0 #0096be99}50%{box-shadow:0 0 0 9px #0096be00}}
 nav #next.go{animation:go 1.2s ease-in-out infinite}
-@media (orientation:landscape) and (max-height:500px){body{max-width:760px}}
+@media (orientation:landscape) and (max-height:520px){
+  body{max-width:none;height:100dvh;border-radius:0}
+  header{padding:4px 10px}
+  header .t{font-size:16px}
+  #secbar{display:none}
+  .under{display:none}
+  nav{padding:5px 8px calc(6px + env(safe-area-inset-bottom))}
+  nav button{min-height:44px;font-size:1em}
+  #stage{margin:6px 6px 0}
+  .slide{height:100%;display:flex;align-items:center;justify-content:center}
+  .slide img{width:auto;max-width:100%;max-height:100%;height:auto;object-fit:contain}
+  .sec{padding:4px 2px 12px}
+  .sec .hd{padding:6px}
+}
 #count{min-width:50px;text-align:center;font-weight:bold;font-size:1em}
 
 /* Mã truy cập */
